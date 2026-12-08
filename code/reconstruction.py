@@ -38,7 +38,16 @@ def disparity_to_points(disparity, valid, K_rect, baseline_m):
         raise ValueError("baseline_m must be finite and positive")
 
     # STUDENT BEGIN 3.1
-    raise NotImplementedError("TODO 3.1: implement disparity_to_points; see its docstring and handout")
+    keep = valid & np.isfinite(disparity) & (disparity > 0)
+    v, u = np.nonzero(keep)
+    pixels = np.column_stack((u, v)).astype(np.int32)
+    d = disparity[v, u].astype(np.float64)
+    fx, fy = K_rect[0, 0], K_rect[1, 1]
+    cx, cy = K_rect[0, 2], K_rect[1, 2]
+    Z = (fx * baseline_m) / d
+    X = (u.astype(np.float64) - cx) * Z / fx
+    Y = (v.astype(np.float64) - cy) * Z / fy
+    points_camera = np.column_stack((X, Y, Z)).astype(np.float64)
     # STUDENT END 3.1
     return points_camera, pixels
 
@@ -68,6 +77,6 @@ def camera_to_world(points_camera, T_world_from_rectified_left):
     T = rigid_transform(T_world_from_rectified_left)
 
     # STUDENT BEGIN 3.2
-    raise NotImplementedError("TODO 3.2: implement camera_to_world; see its docstring and handout")
+    points_world = points_camera @ T[:3, :3].T + T[:3, 3]
     # STUDENT END 3.2
     return points_world

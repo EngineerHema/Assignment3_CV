@@ -37,6 +37,15 @@ def zncc_cost(sum_l, sum_r, sum_l2, sum_r2, sum_lr, n, variance_epsilon=1e-10):
     n = float(n)
 
     # STUDENT BEGIN BONUS
-    raise NotImplementedError("Optional bonus: implement zncc_cost; see its docstring and handout")
+    vl = np.maximum(sum_l2 - (sum_l * sum_l) / n, 0.0)
+    vr = np.maximum(sum_r2 - (sum_r * sum_r) / n, 0.0)
+    threshold = n * float(variance_epsilon)
+    valid = (vl > threshold) & (vr > threshold)
+    cost = np.full(sum_l.shape, np.inf, dtype=np.float64)
+    if np.any(valid):
+        cov = sum_lr[valid] - (sum_l[valid] * sum_r[valid]) / n
+        denom = np.sqrt(vl[valid]) * np.sqrt(vr[valid])
+        corr = np.clip(cov / denom, -1.0, 1.0)
+        cost[valid] = 1.0 - corr
     # STUDENT END BONUS
     return cost, valid
